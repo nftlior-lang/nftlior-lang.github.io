@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nftlior-lang.github.io/sitemap.xml
