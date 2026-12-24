@@ -214,4 +214,11 @@
   }
   mem = load();
   paint();
+
+  // a ready-made search link (?q=...), e.g. in our answers in Facebook groups: open the panel and run it
+  var q0 = new URLSearchParams(location.search).get('q');
+  if (q0 && q0.trim()) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    search(q0.slice(0, 200));
+  }
 })();
