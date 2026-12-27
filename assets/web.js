@@ -78,14 +78,15 @@
   var last = {};
   function card(it, tag) {
     last[it.id] = it;
-    var ship = it.ship == null ? '' : (it.ship === 0 ? ' · משלוח חינם' : ' · משלוח ' + ils(it.ship));
+    var ship = it.ship == null ? ' · משלוח: יוצג בקופה' : (it.ship === 0 ? ' · משלוח חינם' : ' · משלוח ' + ils(it.ship));
+    var total = it.ship > 0 ? '<p class="tz-meta">סה"כ עם משלוח: <b>' + ils(it.price + it.ship) + '</b></p>' : '';
     var warn = (it.warnings || []).map(function (w) { return '<p class="tz-warn">' + esc(w) + '</p>'; }).join('');
     var inCart = has(it.id);
     return '<li class="tz-item">' + (it.image ? '<img src="' + esc(it.image) + '" alt="" loading="lazy">' : '<span></span>') +
-      '<div><p class="tz-name">' + (tag ? '<b class="tz-tag">' + esc(tag) + '</b> ' : '') + esc(it.name) + '</p>' +
+      '<div><p class="tz-name" title="' + esc(it.name_en || '') + '">' + (tag ? '<b class="tz-tag">' + esc(tag) + '</b> ' : '') + esc(it.name) + '</p>' +
       '<p class="tz-meta"><b>' + ils(it.price) + '</b>' + (it.old ? ' <s>' + ils(it.old) + '</s>' : '') + esc(ship) +
       (it.rating ? ' · ★ ' + it.rating : '') + ' · ' + (it.orders || 0).toLocaleString('he-IL') + ' הזמנות</p>' +
-      (it.coupon ? '<p class="tz-meta">🎟 קופון: <code>' + esc(it.coupon) + '</code></p>' : '') + warn +
+      total + (it.coupon ? '<p class="tz-meta">🎟 קופון: <code>' + esc(it.coupon) + '</code></p>' : '') + warn +
       '<p class="tz-acts"><a class="tz-buy" href="' + esc(it.link) + '" target="_blank" rel="sponsored nofollow noopener">לרכישה</a>' +
       '<button type="button" class="tz-add" data-add="' + esc(it.id) + '"' + (inCart ? ' disabled' : '') + '>' +
       (inCart ? '✓ ברשימה' : '＋ לרשימה') + '</button></p></div></li>';
@@ -100,6 +101,12 @@
         '<ul class="tz-list">' + r.items.map(function (it) { return card(it); }).join('') + '</ul>';
       if (r.kind === 'item') h += '<p class="tz-small">כדאי לוודא בעמוד שזה אותו דגם ואותה גרסה לפני הקנייה.</p>';
     }
+    if (r.items && r.items.length) h += '<p class="tz-small">המחיר הוא לדגם, לצבע או למידה הזולים ביותר – בחרו את שלכם בעמוד ' +
+      'המוצר ובדקו את המחיר הסופי בקופה. הקישורים הם קישורי שותפים של AliExpress (פרסומת): אנחנו לא המוכרים, ' +
+      'והקנייה, המשלוח והאחריות הם מול AliExpress והמוכר.</p>';
+    if (r.kind === 'none') h += '<p class="tz-small">💡 לא מצאנו עכשיו דיל שעומד בכל התנאים (דירוג 4.5+, הרבה הזמנות, ' +
+      'מתחת לתקרת המע"מ). אפשר לנסות ניסוח אחר, או <a href="' + BOT + '?start=site" target="_blank" rel="noopener">לבקש ' +
+      'מהבוט בטלגרם התראה</a> כשיהיה דיל טוב.</p>';
     if (typeof r.left === 'number') h += '<p class="tz-small">נשארו לכם היום ' + r.left + ' חיפושים באתר · ' +
       '<a href="' + BOT + '?start=site" target="_blank" rel="noopener">בבוט בטלגרם אין הגבלה</a></p>';
     out.innerHTML = h || '<p class="tz-note">לא נמצאו תוצאות.</p>';
@@ -110,7 +117,7 @@
     open('s');
     root.querySelector('.tz-q input').value = q;
     if (!API) { location.href = botSearch(q); return; }
-    out.innerHTML = '<p class="tz-load">🔎 מחפש את הדילים הכי שווים… זה לוקח כמה שניות</p>';
+    out.innerHTML = '<p class="tz-load">🔎 סורקים את אליאקספרס ובודקים מחיר ומשלוח לישראל… זה לוקח עד 20 שניות</p>';
     fetch(API + '/api/web/search', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q: q})})
       .then(function (res) { return res.json().then(function (j) { return {ok: res.ok, status: res.status, j: j}; }); })
       .then(function (x) {
@@ -223,4 +230,25 @@
     history.replaceState(null, '', location.pathname + location.hash);
     search(q0.slice(0, 200));
   }
+
+  // Cookieless click counting: which page and which traffic source (?utm_source / ?src, kept for this tab only)
+  // sent a visitor to AliExpress. Nothing identifies the visitor.
+  var SRC = '';
+  try {
+    var qs = new URLSearchParams(location.search);
+    SRC = qs.get('utm_source') || qs.get('src') || sessionStorage.getItem('tz_src') || '';
+    if (!SRC && document.referrer && document.referrer.indexOf(location.host) < 0) {
+      SRC = (new URL(document.referrer)).hostname.replace(/^www\./, '').split('.')[0];
+    }
+    if (SRC) sessionStorage.setItem('tz_src', SRC);
+  } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[rel~="sponsored"]');
+    if (!a || !API || !navigator.sendBeacon) return;
+    var kind = a.closest('.tz-out') ? 'search' : (a.closest('[data-pane="c"]') ? 'list' : 'buy');
+    try {
+      navigator.sendBeacon(API + '/api/web/click', new Blob([JSON.stringify({page: location.pathname, src: SRC,
+        kind: kind})], {type: 'text/plain'}));
+    } catch (e2) {}
+  }, true);
 })();
