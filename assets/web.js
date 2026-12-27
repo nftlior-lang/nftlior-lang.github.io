@@ -212,6 +212,8 @@
       open('c'); if (added) toast('נוספו ' + added + ' מוצרים מהרשימה ששיתפו איתכם');
     } catch (e) {}
   }
+  // the home page's search box (form.ask) uses this when the search server is set
+  if (API) window.tzSearch = search;
   mem = load();
   paint();
 
