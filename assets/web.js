@@ -76,17 +76,24 @@
 
   // ---------------------------------------------------------------- search
   var last = {};
+  function couponLine(it) {
+    if (!it.coupon) return '';
+    if (it.coupon_price == null) return '<p class="tz-meta">🎟 קופון: <code>' + esc(it.coupon) + '</code></p>';   // older server
+    return '<p class="tz-meta">🎟 עם קופון <code>' + esc(it.coupon) + '</code>: <b>' + ils(it.coupon_price) + '</b> (' +
+      ils(it.coupon_off) + ' הנחה' + (it.coupon_min ? ' בקנייה מעל ' + ils(it.coupon_min) : '') +
+      (it.coupon_until ? ', עד ' + esc(it.coupon_until) : '') + ')</p>';
+  }
   function card(it, tag) {
     last[it.id] = it;
     var ship = it.ship == null ? ' · משלוח: יוצג בקופה' : (it.ship === 0 ? ' · משלוח חינם' : ' · משלוח ' + ils(it.ship));
-    var total = it.ship > 0 ? '<p class="tz-meta">סה"כ עם משלוח: <b>' + ils(it.price + it.ship) + '</b></p>' : '';
+    var total = it.ship > 0 ? '<p class="tz-meta">סה"כ עם משלוח' + (it.coupon_price != null ? ' (בלי קופון)' : '') + ': <b>' + ils(it.price + it.ship) + '</b></p>' : '';
     var warn = (it.warnings || []).map(function (w) { return '<p class="tz-warn">' + esc(w) + '</p>'; }).join('');
     var inCart = has(it.id);
     return '<li class="tz-item">' + (it.image ? '<img src="' + esc(it.image) + '" alt="" loading="lazy">' : '<span></span>') +
       '<div><p class="tz-name" title="' + esc(it.name_en || '') + '">' + (tag ? '<b class="tz-tag">' + esc(tag) + '</b> ' : '') + esc(it.name) + '</p>' +
       '<p class="tz-meta"><b>' + ils(it.price) + '</b>' + (it.old ? ' <s>' + ils(it.old) + '</s>' : '') + esc(ship) +
       (it.rating ? ' · ★ ' + it.rating : '') + ' · ' + (it.orders || 0).toLocaleString('he-IL') + ' הזמנות</p>' +
-      total + (it.coupon ? '<p class="tz-meta">🎟 קופון: <code>' + esc(it.coupon) + '</code></p>' : '') + warn +
+      total + couponLine(it) + warn +
       '<p class="tz-acts"><a class="tz-buy" href="' + esc(it.link) + '" target="_blank" rel="sponsored nofollow noopener">לרכישה</a>' +
       '<button type="button" class="tz-add" data-add="' + esc(it.id) + '"' + (inCart ? ' disabled' : '') + '>' +
       (inCart ? '✓ ברשימה' : '＋ לרשימה') + '</button></p></div></li>';
@@ -101,6 +108,8 @@
         '<ul class="tz-list">' + r.items.map(function (it) { return card(it); }).join('') + '</ul>';
       if (r.kind === 'item') h += '<p class="tz-small">כדאי לוודא בעמוד שזה אותו דגם ואותה גרסה לפני הקנייה.</p>';
     }
+    if (r.items && r.items.length || r.original) h += '<p class="tz-small">🎟 <b>לפני שמשלמים:</b> בדקו בעמוד המוצר ובקופה אם יש ' +
+      'קופון או קוד מבצע. לא כולם מופיעים כאן.</p>';
     if (r.items && r.items.length) h += '<p class="tz-small">המחיר הוא לדגם, לצבע או למידה הזולים ביותר – בחרו את שלכם בעמוד ' +
       'המוצר ובדקו את המחיר הסופי בקופה. הקישורים הם קישורי שותפים של AliExpress (פרסומת): אנחנו לא המוכרים, ' +
       'והקנייה, המשלוח והאחריות הם מול AliExpress והמוכר.</p>';
