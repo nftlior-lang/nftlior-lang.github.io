@@ -43,3 +43,6 @@
 .tz-toast{position:fixed;z-index:62;top:16px;left:50%;transform:translateX(-50%);background:var(--tz-ink);
  color:#fff;padding:8px 14px;border-radius:999px;font-size:.9em}
 @media(prefers-reduced-motion:reduce){.tz-load{animation:none}}
+
+.tz-enbar{background:#13213c;color:#fff;font-size:14px;padding:8px 40px 8px 14px;text-align:center;position:relative}
+.tz-enbar a{color:#ffe14d;font-weight:700}.tz-enbar button{position:absolute;right:8px;top:4px;background:none;border:0;color:#fff;font-size:20px;cursor:pointer}

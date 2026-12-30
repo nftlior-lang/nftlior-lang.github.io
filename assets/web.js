@@ -260,4 +260,17 @@
         kind: kind})], {type: 'text/plain'}));
     } catch (e2) {}
   }, true);
+
+  // Visitors whose browser isn't Hebrew get a one-line pointer to the English search page (dismissible).
+  try {
+    var L = (navigator.language || '').toLowerCase();
+    if (!/^(he|iw)/.test(L) && !localStorage.getItem('tz_en_hint') && location.pathname.indexOf('/en/') !== 0) {
+      var bar = document.createElement('div');
+      bar.className = 'tz-enbar'; bar.setAttribute('dir', 'ltr'); bar.setAttribute('lang', 'en');
+      bar.innerHTML = '🌍 Looking for English? <a href="/en/">Search AliExpress deals for your country →</a> ' +
+        '<button type="button" aria-label="Close">×</button>';
+      bar.querySelector('button').onclick = function () { bar.remove(); try { localStorage.setItem('tz_en_hint', '1'); } catch (e) {} };
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+  } catch (e) {}
 })();
