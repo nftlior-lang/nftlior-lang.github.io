@@ -96,7 +96,8 @@
       total + couponLine(it) + warn +
       '<p class="tz-acts"><a class="tz-buy" href="' + esc(it.link) + '" target="_blank" rel="sponsored nofollow noopener">לרכישה</a>' +
       '<button type="button" class="tz-add" data-add="' + esc(it.id) + '"' + (inCart ? ' disabled' : '') + '>' +
-      (inCart ? '✓ ברשימה' : '＋ לרשימה') + '</button></p></div></li>';
+      (inCart ? '✓ ברשימה' : '＋ לרשימה') + '</button>' +
+      '<a class="tz-alert" href="' + botCart([it]) + '" target="_blank" rel="noopener">🔔 תודיעו לי כשהמחיר יורד</a></p></div></li>';
   }
   function render(r) {
     var h = '';
